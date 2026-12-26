@@ -1,0 +1,30 @@
+
+name: Build MONTANA VOCAL
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          Expand-Archive -Path MONTANA_VOCAL_VST3_iPhone_Project.zip -DestinationPath extracted -Force
+
+      - name: Configure
+        run: |
+          cmake -S extracted/MONTANA_VOCAL_VST3 -B build -A x64
+
+      - name: Compile VST3
+        run: |
+          cmake --build build --config Release --target MONTANAVOCAL_VST3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MONTANA-VOCAL-VST3
+          path: build/MONTANAVOCAL_artefacts/Release/VST3/
